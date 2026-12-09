@@ -1,6 +1,9 @@
 const limits = { name: 60, email: 120, phone: 25, play: 160, session: 100, row: 8, seat: 8, message: 1500, website: 200 };
 const headers = { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Vary": "Origin" };
-const githubPagesOrigin = "https://alexsandrachikurova.github.io";
+const githubPagesOrigins = new Set([
+  "https://alexsandrachikurova.github.io",
+  "https://chikurovadaria.github.io",
+]);
 const isEmail = value => /^[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]+$/.test(value);
 
 async function readForm(request) {
@@ -38,9 +41,9 @@ export default {
     const sameOrigin = new URL(request.url).origin;
     // Allow the public GitHub Pages interface to use this Vercel function.
     // The Resend secret and recipient always remain on the server.
-    const fromGithubPages = origin === githubPagesOrigin;
+    const fromGithubPages = githubPagesOrigins.has(origin);
     const responseHeaders = fromGithubPages
-      ? { ...headers, "Access-Control-Allow-Origin": githubPagesOrigin }
+      ? { ...headers, "Access-Control-Allow-Origin": origin }
       : headers;
     const json = (data, status = 200) => Response.json(data, { status, headers: responseHeaders });
     if (origin && origin !== sameOrigin && !fromGithubPages) {

@@ -643,7 +643,7 @@ async function sendQuestion(event) {
   submit.disabled = true;
   status.textContent = "Отправляем сообщение…";
   try {
-    const contactEndpoint = location.origin === "https://alexsandrachikurova.github.io"
+    const contactEndpoint = ["https://alexsandrachikurova.github.io", "https://chikurovadaria.github.io"].includes(location.origin)
       ? "https://doryma.vercel.app/api/contact"
       : "/api/contact";
     const response = await fetch(contactEndpoint, {

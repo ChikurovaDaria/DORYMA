@@ -63,6 +63,13 @@ test("DORUMA: validation, email payload, idempotency, errors and configuration",
   assert.match(cors.headers.get("Access-Control-Allow-Methods"), /POST/);
   assert.match(cors.headers.get("Access-Control-Allow-Headers"), /Idempotency-Key/i);
   assert.match(cors.headers.get("Vary"), /Origin/);
+  const dariaOrigin = "https://chikurovadaria.github.io";
+  const dariaCors = await contact.fetch(preflight(dariaOrigin));
+  assert.equal(dariaCors.status, 204);
+  assert.equal(dariaCors.headers.get("Access-Control-Allow-Origin"), dariaOrigin);
+  const invalidFromDaria = await contact.fetch(request({ ...payload, consent: false }, { headers: { Origin: dariaOrigin } }));
+  assert.equal(invalidFromDaria.status, 400);
+  assert.equal(invalidFromDaria.headers.get("Access-Control-Allow-Origin"), dariaOrigin);
   const blockedPreflight = await contact.fetch(preflight("https://other.example"));
   assert.equal(blockedPreflight.status, 403);
   assert.equal(blockedPreflight.headers.get("Access-Control-Allow-Origin"), null);
