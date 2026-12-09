@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#161414">
+  <meta name="description" content="Камерный театр DORUMA. Выберите сеанс и посмотрите, как спектакль выглядит с разных кресел.">
+  <title>DORUMA — камерный театр</title>
+  <link rel="icon" href="./assets/daruma.webp" type="image/webp">
+  <link rel="preload" href="./assets/daruma-intro.webp" as="image" type="image/webp">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js?v=2"></script>
+</head>
+<body>
+  <div class="opening" id="opening" hidden aria-hidden="true">
+    <canvas aria-hidden="true"></canvas>
+  </div>
+  <script src="./intro.js?v=5"></script>
+  <a class="skip-link" href="#main">К содержанию</a>
+  <header class="site-header" id="top">
+    <div class="shell header-inner">
+      <a class="brand" href="#top" aria-label="DORUMA, на главную">DORUMA<span></span></a>
+      <nav aria-label="Основная навигация">
+        <a href="#about">О спектакле</a>
+        <a href="#afisha">Афиша</a>
+        <a href="#hall">Зал</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-wordmark" aria-label="DORUMA"><span aria-hidden="true">D</span><span aria-hidden="true">O</span><span aria-hidden="true">R</span><span aria-hidden="true">U</span><span aria-hidden="true">M</span><span aria-hidden="true">A</span></div>
+      <div class="hero-stage">
+        <img class="hero-image" src="./assets/hero.webp" alt="" fetchpriority="high">
+        <img class="hero-daruma" src="./assets/daruma.webp" alt="">
+        <div class="hero-content">
+          <p class="section-kicker">Камерный театр · Премьера</p>
+          <h1 id="hero-title">По ту сторону<br>ширмы</h1>
+          <p class="hero-meta" id="next-show"></p>
+          <a class="button button-primary hero-button" href="#afisha">Выбрать сеанс</a>
+        </div>
+      </div>
+    </section>
+    <section class="story" id="about" aria-labelledby="story-title">
+      <div class="shell story-inner">
+        <div>
+          <p class="section-kicker">О спектакле</p>
+          <h2 id="story-title">Между сценой<br>и залом</h2>
+        </div>
+        <div class="story-copy">
+          <p>Девушка в красном кимоно появляется среди зрителей и идёт по настилу к ширме. Вблизи заметен каждый шаг. С другого места видно, как свет и ткань преображают весь зал.</p>
+          <p class="story-meta"><span>70 минут</span><span>Без антракта</span><span>16+</span></p>
+        </div>
+      </div>
+    </section>
+    <section class="schedule" id="afisha" aria-labelledby="schedule-title">
+      <div class="shell">
+        <div class="section-head">
+          <div><p class="section-kicker" id="schedule-period"></p><h2 id="schedule-title">Афиша</h2></div>
+          <p>По ту сторону ширмы<span class="meta-separator"> · </span>70 минут</p>
+        </div>
+        <div class="show-list" id="show-list"></div>
+      </div>
+    </section>
+    <section class="hall" id="hall" aria-labelledby="hall-title">
+      <div class="shell">
+        <div class="section-head">
+          <div><p class="section-kicker">Камерный зал · 48 кресел</p><h2 id="hall-title" tabindex="-1">Выберите место</h2></div>
+          <label class="session-label">Сеанс <select id="session-select"></select></label>
+        </div>
+        <p class="hall-notice" id="hall-notice" role="status"></p>
+        <div class="hall-grid">
+          <div class="hall-map-panel">
+            <div class="map-toolbar">
+              <p id="hall-availability"></p>
+              <div class="segmented map-switch" role="group" aria-label="Представление зала">
+                <button id="mode-map" type="button" aria-pressed="true">Схема</button>
+                <button id="mode-list" type="button" aria-pressed="false">Список</button>
+              </div>
+            </div>
+            <div class="flight-preference" id="flight-preference" hidden>
+              <p id="flight-preference-label"></p>
+              <button type="button" class="button button-outline" id="flight-opt-in">Включить анимацию сайта</button>
+            </div>
+            <section id="audience-preferences" class="audience-preferences" aria-labelledby="audience-title">
+              <h3 id="audience-title">Какой вы зритель?</h3>
+              <div class="segmented audience-controls" role="group" aria-label="Предпочтения обзора">
+                <button type="button" data-audience="close" aria-pressed="false">Ближе к актрисе</button>
+                <button type="button" data-audience="wide" aria-pressed="false">Вижу всю сцену</button>
+                <button type="button" data-audience="balanced" aria-pressed="false">Хочу баланс</button>
+                <button type="button" data-audience="" disabled>Сбросить</button>
+              </div>
+              <div id="audience-results" class="audience-results" role="status" hidden></div>
+            </section>
+            <div class="hall-viewport" id="hall-viewport">
+              <div id="seat-map" class="seat-map"></div>
+              <div class="view-frame" id="preview-frame" hidden>
+                <img class="fallback-frame" id="preview-image" alt="" hidden>
+                <p class="view-status" id="view-status" role="status"></p>
+              </div>
+              <button type="button" class="button button-outline viewport-back" id="flight-back" hidden>К схеме</button>
+            </div>
+            <div class="legend" id="legend" aria-label="Обозначения схемы"></div>
+            <section id="preview" class="inline-preview" aria-labelledby="preview-title" hidden>
+              <div class="preview-heading">
+                <h3 id="preview-title" tabindex="-1"></h3>
+                <button type="button" class="button button-outline" id="back-to-map">Сменить место</button>
+              </div>
+              <div id="preview-details">
+                <p id="preview-description" class="view-caption"></p>
+                <div class="moment-tabs segmented" id="preview-moments" role="group" aria-label="Момент постановки"></div>
+                <div class="view-actions">
+                  <button type="button" class="button button-outline" id="preview-pin">Сравнить</button>
+                  <button type="button" class="button button-primary" id="preview-book">Выбрать это место</button>
+                  <button type="button" class="seat-question" id="preview-question">Задать вопрос о месте</button>
+                </div>
+              </div>
+            </section>
+          </div>
+          <aside class="seat-card" id="seat-card" aria-label="Карточка выбранного кресла"></aside>
+        </div>
+      </div>
+    </section>
+    <section class="compare" id="compare" aria-labelledby="compare-title" hidden>
+      <div class="shell">
+        <div class="section-head">
+          <div><p class="section-kicker">Один момент спектакля</p><h2 id="compare-title" tabindex="-1">Сравнение мест</h2></div>
+          <button type="button" class="button button-outline" id="compare-back">К схеме</button>
+        </div>
+        <div class="moment-tabs segmented" id="compare-moments" role="group" aria-label="Момент постановки"></div>
+        <div class="compare-tabs segmented" id="compare-tabs" role="group" aria-label="Кресло для просмотра"></div>
+        <div class="compare-grid" id="compare-grid"></div>
+      </div>
+    </section>
+    <section class="ticket-section" id="ticket" aria-labelledby="ticket-title" hidden>
+      <div class="shell">
+        <div class="section-head">
+          <div><p class="section-kicker">DORUMA</p><h2 id="ticket-title" tabindex="-1">Ваш билет</h2></div>
+          <div class="ticket-actions">
+            <button type="button" class="button button-outline" id="open-postcard">Собрать афишу</button>
+            <button type="button" class="button button-outline" id="print-ticket">Распечатать</button>
+          </div>
+        </div>
+        <div class="ticket" id="ticket-content"></div>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <div class="footer-copy">
+        <a class="brand" href="#top" aria-label="DORUMA, на главную">DORUMA<span></span></a>
+        <p>Камерный театр</p>
+        <p class="footer-note">Вымышленный театр · Учебный проект</p>
+      </div>
+      <div class="footer-actions">
+        <button type="button" class="button button-outline" id="footer-question">Написать нам</button>
+        <a href="#afisha" class="button button-outline">Вернуться к афише</a>
+      </div>
+    </div>
+  </footer>
+
+  <dialog class="confirm-dialog" id="confirm-dialog" aria-labelledby="confirm-title">
+    <div class="dialog-inner">
+      <div class="dialog-head">
+        <h2 id="confirm-title">Проверьте билет</h2>
+        <button class="close-button" type="button" aria-label="Закрыть" data-close-dialog="confirm-dialog">×</button>
+      </div>
+      <div id="confirm-details"></div>
+      <button class="button button-primary" type="button" id="issue-ticket">Получить демо-билет</button>
+    </div>
+  </dialog>
+  <dialog class="postcard-dialog" id="postcard-dialog" aria-labelledby="postcard-title">
+    <div class="dialog-inner">
+      <div class="dialog-head">
+        <h2 id="postcard-title">Открытка DORUMA</h2>
+        <button class="close-button" type="button" aria-label="Закрыть" data-close-dialog="postcard-dialog">×</button>
+      </div>
+      <div id="postcard-moments" class="segmented postcard-moments" role="group" aria-label="Момент постановки"></div>
+      <div class="postcard-preview" id="postcard-preview"><canvas width="1080" height="1350" role="img"></canvas></div>
+      <p class="postcard-status" id="postcard-status" role="status"></p>
+      <button class="button button-primary" type="button" id="download-postcard" disabled>Скачать PNG</button>
+    </div>
+  </dialog>
+  <dialog class="question-dialog" id="question-dialog" aria-labelledby="question-title">
+    <form class="dialog-inner" id="question-form">
+      <div class="dialog-head">
+        <h2 id="question-title">Вопрос о месте</h2>
+        <button class="close-button" type="button" aria-label="Закрыть" data-close-dialog="question-dialog">×</button>
+      </div>
+      <div class="form-grid">
+        <label>Имя <input name="name" autocomplete="name" minlength="2" maxlength="60" required></label>
+        <label>Email для ответа <input name="email" type="email" autocomplete="email" maxlength="120" required></label>
+        <label>Телефон (необязательно) <input name="phone" type="tel" autocomplete="tel" maxlength="25"></label>
+      </div>
+      <div class="form-grid" id="question-context">
+        <label>Спектакль <input name="play" maxlength="160"></label>
+        <label>Сеанс <input name="session" maxlength="100"></label>
+        <label>Ряд <input name="row" inputmode="numeric" maxlength="8"></label>
+        <label>Кресло <input name="seat" inputmode="numeric" maxlength="8"></label>
+      </div>
+      <button type="button" class="seat-question" id="clear-context">Убрать данные кресла</button>
+      <label>Сообщение (от 10 символов) <textarea name="message" rows="4" minlength="10" maxlength="1500" required></textarea></label>
+      <p class="feedback-counter" id="message-counter" aria-hidden="true">0 / 1500</p>
+      <div class="feedback-trap" aria-hidden="true"><label>Сайт <input name="website" type="text" tabindex="-1" autocomplete="off"></label></div>
+      <label class="feedback-consent"><input name="consent" type="checkbox" required><span>Согласен(на) на передачу указанных данных администратору по электронной почте для ответа на обращение.</span></label>
+      <div class="form-actions">
+        <button class="button button-primary" type="submit">Отправить сообщение</button>
+      </div>
+      <p class="form-status" role="status" id="form-status"></p>
+    </form>
+  </dialog>
+  <div class="screen-reader" id="live-update" role="status" aria-atomic="true"></div>
+</body>
+</html>

@@ -1,0 +1,39 @@
+# Сборка и локальная конфигурация хостинга
+/dist/
+/.openai/
+
+# Рабочие материалы и записи
+/model/
+/portfolio/
+/tools/encode-capture.py
+/evidence/
+*.blend1
+*.blend2
+
+# Локальные зависимости и кеши
+node_modules/
+__pycache__/
+*.pyc
+
+# Секреты и локальные базы данных
+.env
+.env.*
+!.env.example
+*.sqlite
+*.sqlite3
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3-wal
+*.sqlite3-shm
+*.db
+*.db-wal
+*.db-shm
+
+# Системные и временные файлы
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
+
+# Vercel
+.vercel/
